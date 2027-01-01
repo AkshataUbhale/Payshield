@@ -35,23 +35,23 @@ Payshield was built to address the **trust and transparency gaps** that exist in
 
 ```mermaid
 flowchart TB
-    subgraph Frontend[Frontend (React/Vite)]
+    subgraph Frontend[Frontend - React and Vite]
         F1[UI Components]
         F2[Wallet Connection]
-        F3[API & WebSocket Service Layer]
+        F3[API and WebSocket Service Layer]
     end
-    subgraph Backend[Backend (Node.js/Express)]
-        B1[REST API & WebSocket Server]
+    subgraph Backend[Backend - Node.js and Express]
+        B1[REST API and WebSocket Server]
         B2[AI Arbitration Service]
-        B3[Database (PostgreSQL)]
+        B3[Database - PostgreSQL]
     end
-    subgraph Solana[Solana Smart Contracts (solanahub_protocol)]
+    subgraph Solana[Solana Smart Contracts - solanahub_protocol]
         S1[Escrow Program]
         S2[DisputeArbitrator Program]
     end
     subgraph Infra[Infrastructure]
         I1[GitHub CI/CD]
-        I2[Docker/K8s (optional)]
+        I2[Docker or K8s - optional]
     end
     %% Relationships
     F1 --> F2 --> F3 <--> B1
@@ -62,6 +62,7 @@ flowchart TB
     S1 --> S2
     I1 -->|triggers| B1
     I1 -->|triggers| F1
+```
 ### Component Breakdown
 
 - - **Frontend** – Handles user interaction, wallet onboarding, and displays contract state. Communicates with the backend via REST API and WebSockets.
