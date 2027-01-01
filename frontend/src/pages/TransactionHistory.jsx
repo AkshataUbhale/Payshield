@@ -3,13 +3,17 @@ import Sidebar from "../components/Sidebar";
 import NotificationBell from "../components/common/NotificationBell";
 import TransactionItem from "../components/wallet/TransactionItem";
 import { useWallet } from "../hooks/useWallet";
+import { useAuth } from "../hooks/useAuth";
 import * as api from "../services/api";
 
 export default function TransactionHistory() {
-  const { publicKey } = useWallet();
+  const { user } = useAuth();
+  const { publicKey, shortAddress } = useWallet();
   const [filter, setFilter] = useState("all");
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const address = publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : user?.walletAddress || user?.id || null;
 
   useEffect(() => {
     async function loadTransactions() {
@@ -17,14 +21,19 @@ export default function TransactionHistory() {
       try {
         const token = sessionStorage.getItem("ps_token");
         const res = await api.getContracts({}, token);
-        const contracts = Array.isArray(res) ? res : res.contracts || [];
+        const contracts = Array.isArray(res) ? res : res.projects || res.contracts || [];
 
         const txList = [];
         contracts.forEach((p) => {
+          const isFreelancer = address ? p.freelancerPubkey === address : user?.role === "freelancer";
+          const isClient = address ? p.clientPubkey === address : user?.role === "client";
+
           if (p.status === "completed") {
             txList.push({
-              type: p.freelancerPubkey === publicKey ? "credit" : "debit",
-              label: `${p.title} (Released)`,
+              type: isFreelancer ? "credit" : "debit",
+              label: isFreelancer
+                ? `${p.title} (Payout Released)`
+                : `${p.title} (Payment Released to Freelancer)`,
               amount: String(p.budget),
               status: "Confirmed",
               timestamp: new Date(p.updatedAt || p.createdAt).toLocaleString(),
@@ -39,6 +48,15 @@ export default function TransactionHistory() {
               timestamp: new Date(p.createdAt).toLocaleString(),
               txHash: p.escrowPda || p.txSignature || "PDA Locked",
             });
+          } else if (p.status === "submitted") {
+            txList.push({
+              type: isFreelancer ? "credit" : "debit",
+              label: `Deliverable Submitted — ${p.title}`,
+              amount: String(p.budget),
+              status: "Pending Approval",
+              timestamp: new Date(p.updatedAt || p.createdAt).toLocaleString(),
+              txHash: p.txSignature || "Pending Client Signoff",
+            });
           }
         });
         setTransactions(txList);
@@ -49,7 +67,7 @@ export default function TransactionHistory() {
       }
     }
     loadTransactions();
-  }, [publicKey]);
+  }, [address, user?.role, user?.walletAddress]);
 
   const filtered = transactions.filter((tx) =>
     filter === "all" ? true : filter === "in" ? tx.type === "credit" : tx.type === "debit"

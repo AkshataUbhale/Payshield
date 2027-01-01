@@ -77,6 +77,7 @@ export default function CreateContract() {
           escrowPda = escrowRes.escrowPda;
         } catch (subErr) {
           console.warn("On-chain project deposit notice:", subErr);
+          throw new Error("Failed to deploy project on-chain. User rejected or not enough SOL.");
         }
       }
 

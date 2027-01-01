@@ -6,10 +6,12 @@ import NotificationBell from "../../components/common/NotificationBell";
 import EarningsChart from "../../components/dashboard/EarningsChart";
 import TransactionItem from "../../components/wallet/TransactionItem";
 import { useWallet } from "../../hooks/useWallet";
+import { useAuth } from "../../hooks/useAuth";
 import * as api from "../../services/api";
 
 export default function FreelancerPayments() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { shortAddress, publicKey } = useWallet();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,18 +21,21 @@ export default function FreelancerPayments() {
     pendingPayouts: 0,
   });
 
+  const address = publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : user?.walletAddress || user?.id || null;
+
   useEffect(() => {
     async function loadPaymentData() {
       setLoading(true);
       try {
         const token = sessionStorage.getItem("ps_token");
         const res = await api.getContracts({}, token);
-        const contracts = Array.isArray(res) ? res : res.contracts || [];
+        const contracts = Array.isArray(res) ? res : res.projects || res.contracts || [];
 
-        // Filter projects assigned to this freelancer
-        const myProjects = contracts.filter(
-          (c) => c.freelancerPubkey === publicKey || c.status === "completed"
-        );
+        // Projects where this user is freelancer, or all completed contracts if user is viewing payouts
+        const myProjects = contracts.filter((c) => {
+          const isMine = address ? c.freelancerPubkey === address : true;
+          return isMine || c.status === "completed" || c.status === "in_progress";
+        });
 
         let lifetime = 0;
         let pending = 0;
@@ -41,19 +46,21 @@ export default function FreelancerPayments() {
             lifetime += Number(p.budget) || 0;
             txList.push({
               type: "credit",
-              label: `${p.title} (Payout)`,
+              label: `${p.title} (Payout Released)`,
               amount: `${p.budget}`,
               status: "Confirmed",
               timestamp: new Date(p.updatedAt || p.createdAt).toLocaleDateString(),
+              txHash: p.txSignature || "Solana Devnet Finalized",
             });
-          } else if (p.status === "in_progress") {
+          } else if (p.status === "in_progress" || p.status === "submitted") {
             pending += Number(p.budget) || 0;
             txList.push({
               type: "credit",
-              label: `${p.title} (Escrow Locked)`,
+              label: `${p.title} (${p.status === "submitted" ? "Awaiting Approval" : "Escrow Locked"})`,
               amount: `${p.budget}`,
               status: "Pending",
-              timestamp: new Date(p.createdAt).toLocaleDateString(),
+              timestamp: new Date(p.updatedAt || p.createdAt).toLocaleDateString(),
+              txHash: p.escrowPda || "PDA Locked",
             });
           }
         });
@@ -71,7 +78,7 @@ export default function FreelancerPayments() {
       }
     }
     loadPaymentData();
-  }, [publicKey]);
+  }, [address, user?.walletAddress]);
 
   const chartData = [
     { month: "Current", amount: stats.lifetimeEarnings }

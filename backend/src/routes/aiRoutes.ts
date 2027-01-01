@@ -9,6 +9,8 @@ import {
   addDisputeMessage,
   arbitrateDisputeWithAI,
   overrideArbitration,
+  settleDispute,
+  escalateDisputeToCommunity,
   explainContractClause,
   auditDraftContract,
   arbitrateWithPrecedents,
@@ -33,6 +35,8 @@ router.get("/disputes", protect, getDisputes);
 router.post("/disputes/create", protect, createDispute);
 router.post("/disputes/:disputeId/messages", protect, addDisputeMessage);
 router.post("/disputes/:disputeId/arbitrate", protect, aiRateLimiter, arbitrateDisputeWithAI);
+router.post("/disputes/:disputeId/settle", protect, settleDispute);
+router.post("/disputes/:disputeId/escalate-community", protect, escalateDisputeToCommunity);
 router.post("/disputes/:disputeId/manual-override", protect, overrideArbitration);
 router.post("/disputes/arbitrate-precedents", protect, aiRateLimiter, arbitrateWithPrecedents);
 

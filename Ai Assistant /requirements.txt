@@ -1,0 +1,28 @@
+
+# ============================================================
+# Payshield – AI Assistant Requirements
+# Python >= 3.10 required
+# Run: pip install -r requirements.txt
+# ============================================================
+
+# Core AI / LLM
+arxiv>=2.1.0
+gradio>=4.0.0
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-core>=0.3.0
+langchain-ollama>=0.2.0
+langchain-qdrant>=0.2.0
+langchain-text-splitters>=0.3.0
+
+# Embeddings
+gpt4all>=2.8.0
+
+# Vector Store
+qdrant-client>=1.9.0
+
+# PDF Processing
+pypdf>=4.0.0
+
+# Data Validation
+pydantic>=2.0.0

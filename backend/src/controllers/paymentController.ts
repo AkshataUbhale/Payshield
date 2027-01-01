@@ -36,6 +36,16 @@ export const approvePayment = async (
     const onChainTx = txSignature || signature || `SOL-DEVNET-TX-${Date.now()}`;
 
     if (project) {
+      // If project didn't have freelancerPubkey set, link it from the submission
+      if (!project.freelancerPubkey) {
+        const matchingSub = await Submission.findOne({
+          $or: [{ projectId: project.projectId }, { projectId: targetId }]
+        }).sort({ createdAt: -1 });
+        if (matchingSub && matchingSub.freelancerPubkey) {
+          project.freelancerPubkey = matchingSub.freelancerPubkey;
+        }
+      }
+
       // Update Project Status and record on-chain tx hash
       project.status = "completed";
       if (project.milestones && project.milestones.length > 0 && project.milestones[0]) {

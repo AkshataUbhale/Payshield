@@ -80,7 +80,26 @@ export default function FreelancerArbitrator() {
         evidenceNotes: formData.freelancerExplanation || "Freelancer defense statement",
       };
 
-      const result = await api.arbitrateWithPrecedents(payload);
+      const [result, mlSplit] = await Promise.all([
+        api.arbitrateWithPrecedents(payload),
+        api.predictPaymentSplit({
+          dispute_category: "partial_work",
+          milestone_amount: parseFloat(formData.paymentAmount) || 500,
+          delay_days: 0,
+          work_submitted: formData.workCompleted ? 1 : 0,
+          evidence_strength: formData.workCompleted ? 8 : 4,
+          work_quality_score: 7,
+          milestone_completion: 65,
+          communication_score: 8,
+          client_rating_before_dispute: 4.5,
+          freelancer_rating_before_dispute: 4.5,
+          client_previous_disputes: 0,
+          freelancer_previous_disputes: 0,
+        }).catch(err => {
+          console.warn("ML Payment split prediction fallback:", err);
+          return null;
+        }),
+      ]);
 
       navigate("/arbitration-result", {
         state: {
@@ -90,6 +109,7 @@ export default function FreelancerArbitrator() {
           citedPrecedents: result.citedPrecedents,
           confidenceScore: result.confidenceScore,
           oracleSignature: result.oracleSignature,
+          paymentSplit: mlSplit,
         },
       });
     } catch (err) {

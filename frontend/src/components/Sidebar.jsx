@@ -3,7 +3,7 @@ import {
   LayoutDashboard, FileText, Briefcase, Users, Wallet,
   Bell, Settings, LogOut, Shield, ChevronRight,
   PlusCircle, Search, Send, Star, History, AlertTriangle, User,
-  MessageSquare, ArrowLeftRight
+  MessageSquare, ArrowLeftRight, Activity, Zap
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useWallet } from "../hooks/useWallet";
@@ -17,6 +17,7 @@ const FREELANCER_NAV = [
       { label: "My Contracts", icon: FileText, to: "/freelancer/contracts" },
       { label: "Submit Work", icon: Send, to: "/submit" },
       { label: "Messages", icon: MessageSquare, to: "/chat" },
+      { label: "Community Court", icon: Users, to: "/community" },
     ]
   },
   {
@@ -46,6 +47,7 @@ const CLIENT_NAV = [
       { label: "My Jobs", icon: Briefcase, to: "/client/jobs" },
       { label: "Hire Freelancer", icon: Users, to: "/client/freelancers" },
       { label: "Messages", icon: MessageSquare, to: "/chat" },
+      { label: "Community Court", icon: Users, to: "/community" },
     ]
   },
   {
@@ -101,34 +103,48 @@ export default function Sidebar({ walletAddress }) {
     navigate(nextRole === "client" ? "/client/dashboard" : "/freelancer/dashboard");
   };
 
-  const displayAddr = shortAddress || (walletAddress
+  const displayAddr = shortAddress || (walletAddress && typeof walletAddress === "string"
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
-    : null);
+    : (user?.walletAddress && typeof user.walletAddress === "string"
+        ? `${user.walletAddress.slice(0, 6)}...${user.walletAddress.slice(-4)}`
+        : null));
 
   return (
     <div className="sidebar">
       {/* Logo */}
       <div className="sidebar-logo" style={{ cursor: "pointer" }} onClick={() => navigate("/")}>
-        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: "linear-gradient(135deg,#6366f1,#3b82f6)",
+            width: 36, height: 36, borderRadius: 10,
+            background: "linear-gradient(135deg, #7940ec 0%, #a855f7 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 4px 12px rgba(99,102,241,0.4)"
+            boxShadow: "0 4px 16px rgba(121, 64, 236, 0.45)"
           }}>
-            <Shield size={16} color="white" />
+            <Shield size={18} color="white" />
           </div>
           <div>
-            <div className="sidebar-logo-text">PayShield</div>
+            <div className="sidebar-logo-text" style={{
+              background: "linear-gradient(135deg, #ffffff 0%, #c4b5fd 100%)",
+              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+              fontSize: 20, fontWeight: 800, letterSpacing: "-0.03em"
+            }}>
+              PayShield
+            </div>
           </div>
         </div>
-        <div className="sidebar-logo-badge" style={{ marginTop: 6 }}>
+        <div className="sidebar-logo-badge" style={{
+          marginTop: 6,
+          color: "#9d9db5",
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: "0.1em"
+        }}>
           {role === "client" ? "CLIENT PORTAL" : "FREELANCER PORTAL"}
         </div>
       </div>
 
       {/* Role Switcher Toggle */}
-      <div style={{ padding: "0 12px 12px" }}>
+      <div style={{ padding: "0 12px 14px" }}>
         <button
           id="btn-sidebar-role-toggle"
           type="button"
@@ -139,19 +155,20 @@ export default function Sidebar({ walletAddress }) {
             alignItems: "center",
             justifyContent: "center",
             gap: 8,
-            padding: "8px 12px",
+            padding: "9px 12px",
             background: role === "client"
-              ? "linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(59, 130, 246, 0.1))"
-              : "linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(59, 130, 246, 0.1))",
+              ? "linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(121, 64, 236, 0.08))"
+              : "linear-gradient(135deg, rgba(121, 64, 236, 0.16), rgba(147, 51, 234, 0.08))",
             border: role === "client"
               ? "1px solid rgba(6, 182, 212, 0.3)"
-              : "1px solid rgba(99, 102, 241, 0.3)",
-            borderRadius: 10,
-            color: role === "client" ? "#67e8f9" : "#a5b4fc",
+              : "1px solid rgba(121, 64, 236, 0.35)",
+            borderRadius: 12,
+            color: role === "client" ? "#67e8f9" : "#c4b5fd",
             fontSize: 12,
             fontWeight: 600,
             cursor: "pointer",
-            transition: "all 0.2s ease",
+            transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)"
           }}
         >
           <ArrowLeftRight size={13} />
@@ -163,7 +180,7 @@ export default function Sidebar({ walletAddress }) {
       <nav className="sidebar-nav">
         {navGroups.map(group => (
           <div key={group.section}>
-            <div className="nav-section-label">{group.section}</div>
+            <div className="nav-section-label" style={{ color: "#67677e", fontSize: 10, letterSpacing: "0.12em" }}>{group.section}</div>
             {group.items.map(item => (
               <div
                 key={item.to}
@@ -172,7 +189,23 @@ export default function Sidebar({ walletAddress }) {
               >
                 <item.icon size={16} className="nav-icon" />
                 <span style={{ flex: 1 }}>{item.label}</span>
-                {isActive(item.to) && <ChevronRight size={12} style={{ opacity: 0.5 }} />}
+                {item.badge && (
+                  <span
+                    style={{
+                      fontSize: 9,
+                      fontWeight: 800,
+                      color: "#00f2ff",
+                      background: "rgba(0, 242, 255, 0.15)",
+                      border: "1px solid rgba(0, 242, 255, 0.4)",
+                      padding: "1px 5px",
+                      borderRadius: 4,
+                      letterSpacing: "0.05em"
+                    }}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+                {isActive(item.to) && <ChevronRight size={12} style={{ opacity: 0.7, marginLeft: 4 }} />}
               </div>
             ))}
           </div>
@@ -180,10 +213,20 @@ export default function Sidebar({ walletAddress }) {
       </nav>
 
       {/* Footer */}
-      <div className="sidebar-footer">
+      <div className="sidebar-footer" style={{ borderColor: "rgba(255, 255, 255, 0.08)" }}>
         {/* Wallet status */}
         {displayAddr && (
-          <div className="wallet-badge" style={{ marginBottom: 12 }} onClick={() => navigate("/wallet")}>
+          <div
+            className="wallet-badge"
+            style={{
+              marginBottom: 12,
+              background: "rgba(121, 64, 236, 0.12)",
+              border: "1px solid rgba(121, 64, 236, 0.3)",
+              borderRadius: 12,
+              color: "#c4b5fd"
+            }}
+            onClick={() => navigate("/wallet")}
+          >
             <div className="wallet-dot" />
             <span style={{ fontFamily: "'Courier New',monospace", fontSize: 12 }}>{displayAddr}</span>
           </div>
@@ -193,39 +236,41 @@ export default function Sidebar({ walletAddress }) {
         {user && (
           <div style={{
             display: "flex", alignItems: "center", gap: 10,
-            padding: "10px 12px", borderRadius: 10, marginBottom: 4,
-            background: "rgba(255,255,255,0.03)"
+            padding: "10px 12px", borderRadius: 12, marginBottom: 6,
+            background: "rgba(255, 255, 255, 0.03)",
+            border: "1px solid rgba(255, 255, 255, 0.05)"
           }}>
             <div style={{
               width: 32, height: 32, borderRadius: "50%",
-              background: "linear-gradient(135deg,#6366f1,#3b82f6)",
+              background: "linear-gradient(135deg, #7940ec 0%, #a855f7 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 13, fontWeight: 700, color: "white", flexShrink: 0
+              fontSize: 13, fontWeight: 700, color: "white", flexShrink: 0,
+              boxShadow: "0 2px 8px rgba(121, 64, 236, 0.35)"
             }}>
               {user.name?.charAt(0)?.toUpperCase() || "U"}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)", truncate: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
                 {user.name}
               </div>
-              <div style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <div style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 {role}
               </div>
             </div>
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
+        <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
           <div
             className="nav-item"
-            style={{ flex: 1 }}
+            style={{ flex: 1, padding: "8px 10px", fontSize: 13, justifyContent: "center" }}
             onClick={() => navigate("/settings")}
           >
             <Settings size={14} /> Settings
           </div>
           <div
             className="nav-item"
-            style={{ flex: 1, color: "var(--accent-red)" }}
+            style={{ flex: 1, padding: "8px 10px", fontSize: 13, justifyContent: "center", color: "#fca5a5", background: "rgba(239, 68, 68, 0.08)" }}
             onClick={handleLogout}
           >
             <LogOut size={14} /> Logout

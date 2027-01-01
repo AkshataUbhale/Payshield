@@ -10,7 +10,7 @@ const statusClass = {
 
 export default function ContractCard({ contract, onClick }) {
   const {
-    id, title, freelancer, client, amount, currency = "USDC",
+    id, title, freelancer, amount, currency = "USDC",
     status, milestone, progress = 0, createdAt, description
   } = contract;
 
@@ -44,13 +44,17 @@ export default function ContractCard({ contract, onClick }) {
       }}>
         <div>
           <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 3, fontWeight: 600, letterSpacing: 0.5 }}>
-            FREELANCER
+            FREELANCER WALLET
           </div>
-          <div style={{
-            fontSize: 12, fontFamily: "'Courier New', monospace",
-            color: "var(--text-secondary)"
-          }}>
-            {freelancer}
+          <div
+            style={{
+              fontSize: 12, fontFamily: "'Courier New', monospace",
+              color: "var(--accent-green)", fontWeight: 600,
+              display: "flex", alignItems: "center", gap: 4
+            }}
+            title={contract.freelancerPubkey ? `Full Solana Wallet: ${contract.freelancerPubkey}` : freelancer}
+          >
+            <span>{freelancer}</span>
           </div>
         </div>
         <div>

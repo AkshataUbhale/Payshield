@@ -3,6 +3,7 @@ import { type AuthRequest } from "../middleware/authMiddleware.js";
 import User from "../models/User.js";
 import Project from "../models/Project.js";
 import Dispute from "../models/Dispute.js";
+import CommunityPoll from "../models/CommunityPoll.js";
 import nacl from "tweetnacl";
 import bs58 from "bs58";
 
@@ -204,7 +205,7 @@ export const createDispute = async (
       raisedBy,
       issue,
       evidence,
-      status: "under_review",
+      status: req.body.aiResolution ? "resolved_by_ai" : "under_review",
       messages: [
         {
           sender: "System",
@@ -212,14 +213,15 @@ export const createDispute = async (
           timestamp: new Date(),
         },
       ],
-      auditLog: ["Dispute registered on-chain", "Milestone status set to DISPUTED", "AI Arbitrator initialized"],
+      aiResolution: req.body.aiResolution || undefined,
+      auditLog: ["Dispute registered in PayShield network", "Milestone status set to DISPUTED", "AI Arbitrator initialized"],
     });
 
     await dispute.save();
 
     const project = await Project.findOne({ projectId });
     if (project) {
-      project.status = "in_progress";
+      project.status = "in_dispute";
       await project.save();
     }
 
@@ -428,6 +430,96 @@ export const overrideArbitration = async (
     res.status(200).json(dispute);
   } catch (error) {
     console.error("Manual override error:", error);
+    res.status(500).json({ message: "Server Error" });
+  }
+};
+
+// @desc    Settle dispute when parties accept AI/ML resolution
+// @route   POST /api/ai/disputes/:disputeId/settle
+// @access  Private
+export const settleDispute = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { disputeId } = req.params;
+    const dispute = await Dispute.findOne({ disputeId: disputeId as string });
+    if (!dispute) {
+      res.status(404).json({ message: "Dispute not found" });
+      return;
+    }
+
+    dispute.status = "resolved_by_ai";
+    dispute.auditLog.push(`AI/ML Resolution accepted and settled by parties.`);
+    await dispute.save();
+
+    const project = await Project.findOne({ projectId: dispute.projectId });
+    if (project) {
+      project.status = "completed";
+      await project.save();
+    }
+
+    res.status(200).json({ success: true, dispute, message: "Dispute settled successfully based on AI/ML evaluation." });
+  } catch (error) {
+    console.error("Settle dispute error:", error);
+    res.status(500).json({ message: "Server Error" });
+  }
+};
+
+// @desc    Escalate contested dispute to decentralized Community Court
+// @route   POST /api/ai/disputes/:disputeId/escalate-community
+// @access  Private
+export const escalateDisputeToCommunity = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { disputeId } = req.params;
+    const dispute = await Dispute.findOne({ disputeId: disputeId as string });
+    if (!dispute) {
+      res.status(404).json({ message: "Dispute not found" });
+      return;
+    }
+
+    dispute.status = "escalated_to_community";
+    dispute.auditLog.push(`Resolution contested. Escalated to PayShield Community Court for collective jury determination.`);
+    await dispute.save();
+
+    const project = await Project.findOne({ projectId: dispute.projectId });
+
+    // Find or create CommunityPoll
+    let poll = await CommunityPoll.findOne({ disputeId: dispute.disputeId });
+    if (!poll) {
+      poll = new CommunityPoll({
+        disputeId: dispute.disputeId,
+        projectDetails: {
+          title: project?.title || `Project #${dispute.projectId}`,
+          description: dispute.issue,
+          category: project?.category || "Escrow Dispute",
+          budget: project?.budget || 500,
+          clientPubkey: project?.clientPubkey,
+          freelancerPubkey: project?.freelancerPubkey,
+        },
+        clientClaim: dispute.issue,
+        freelancerExplanation: "Contested AI ruling",
+        evidence: dispute.evidence || "",
+        aiOutcome: dispute.aiResolution?.rationale || dispute.aiResolution?.suggestion || "Contested AI & ML evaluation",
+        mlSplit: {
+          freelancerPercent: dispute.aiResolution?.splitPercentageFreelancer || 50,
+          clientPercent: dispute.aiResolution?.splitPercentageClient || 50,
+          modelVersion: "rf-payment-split-1.0.0",
+        },
+        votes: { client: 0, freelancer: 0, split: 0 },
+        voters: [],
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        status: "active",
+      });
+      await poll.save();
+    }
+
+    res.status(200).json({ success: true, dispute, poll, message: "Dispute successfully escalated to Community Court." });
+  } catch (error) {
+    console.error("Escalate dispute error:", error);
     res.status(500).json({ message: "Server Error" });
   }
 };

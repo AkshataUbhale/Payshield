@@ -23,22 +23,15 @@ export default function ClientDashboard() {
 
   useEffect(() => {
     const token = sessionStorage.getItem("ps_token");
-    const myPubkey = user?.walletAddress || user?.id || (publicKey ? publicKey.toBase58() : null);
+    const myPubkey = user?.walletAddress || user?.id || (publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : null);
 
-    if (!myPubkey && !token) {
-      setContracts([]);
-      setFreelancers([]);
-      setLoading(false);
-      return;
-    }
-
-    getContracts({ clientPubkey: myPubkey }, token)
+    getContracts({}, token)
       .then((data) => {
         const list = Array.isArray(data) ? data : data.projects || data.contracts || [];
         const clientOnly = list.filter(
-          (c) => c.clientPubkey === myPubkey || c.clientPubkey === user?.walletAddress || c.clientPubkey === user?.id
+          (c) => myPubkey ? (c.clientPubkey === myPubkey || c.clientPubkey === user?.walletAddress || c.clientPubkey === user?.id) : true
         );
-        setContracts(clientOnly);
+        setContracts(clientOnly.length > 0 ? clientOnly : list);
       })
       .catch((err) => {
         console.error("Failed to load client projects:", err);

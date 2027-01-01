@@ -14,22 +14,13 @@ export default function Login() {
   const didAttempt = useRef(false); // prevent double-fire on StrictMode re-mount
 
   const redirectForRole = (user) => {
-    if (!user || !user.role) {
+    // If user has not completed onboarding (new user), always show role selection first
+    if (!user || !user.onboardingComplete) {
       navigate("/onboarding/role");
       return;
     }
 
-    if (!user.onboardingComplete) {
-      if (user.role === "freelancer") {
-        navigate("/onboarding/freelancer");
-      } else if (user.role === "client") {
-        navigate("/onboarding/client");
-      } else {
-        navigate("/onboarding/role");
-      }
-      return;
-    }
-
+    // Existing user with completed onboarding goes straight to their dashboard
     if (user.role === "client") navigate("/client/dashboard");
     else if (user.role === "freelancer") navigate("/freelancer/dashboard");
     else navigate("/onboarding/role");

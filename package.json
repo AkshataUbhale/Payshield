@@ -7,10 +7,19 @@
     "frontend"
   ],
   "scripts": {
+    "dev": "npm run dev:all",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
+    "dev:ml": "cd ml-payment-split && source .venv/bin/activate && python3 payment_split_api.py",
+    "dev:ai": "cd \"Ai Assistant \" && source venv/bin/activate && python3 app.py",
+    "dev:backend-ml": "npx concurrently -k -c \"blue,green\" -n \"backend,ml\" \"npm run dev:backend\" \"npm run dev:ml\"",
+    "dev:all": "npx concurrently -k -c \"blue,green,magenta,yellow\" -n \"backend,ml,frontend,ai\" \"npm run dev:backend\" \"npm run dev:ml\" \"npm run dev:frontend\" \"npm run dev:ai\"",
     "build:backend": "npm run build -w backend",
     "build:frontend": "npm run build -w frontend",
     "start:backend": "npm run start -w backend"
+  },
+  "dependencies": {
+    "@rolldown/binding-darwin-arm64": "^1.2.15",
+    "@socket.io/redis-adapter": "^8.3.0"
   }
 }

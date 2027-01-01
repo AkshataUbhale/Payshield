@@ -253,7 +253,7 @@ export const hireFreelancer = async (
   try {
     const id = req.params.id as string;
     const clientPubkey = req.user.id;
-    const { freelancerPubkey } = req.body;
+    const { freelancerPubkey, txSignature, escrowPda, projectPda } = req.body;
 
     if (!freelancerPubkey) {
       res.status(400).json({ message: "freelancerPubkey is required" });
@@ -277,6 +277,8 @@ export const hireFreelancer = async (
 
     project.freelancerPubkey = freelancerPubkey;
     project.status = "in_progress";
+    if (txSignature) project.txSignature = txSignature;
+    if (escrowPda) project.escrowPda = escrowPda;
     await project.save();
 
     res.status(200).json({
@@ -288,3 +290,40 @@ export const hireFreelancer = async (
     res.status(500).json({ message: error.message || "Server Error" });
   }
 };
+
+// @desc    Update project details (e.g. escrow PDA, txSignature, status)
+// @route   PUT /api/projects/:id
+// @access  Private (Client)
+export const updateProject = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const id = req.params.id as string;
+    let project = await Project.findOne({ projectId: id });
+    if (!project && id.match(/^[0-9a-fA-F]{24}$/)) {
+      project = await Project.findById(id);
+    }
+
+    if (!project) {
+      res.status(404).json({ message: "Project not found" });
+      return;
+    }
+
+    const { escrowPda, txSignature, status, freelancerPubkey } = req.body;
+    if (escrowPda) project.escrowPda = escrowPda;
+    if (txSignature) project.txSignature = txSignature;
+    if (status) project.status = status;
+    if (freelancerPubkey) project.freelancerPubkey = freelancerPubkey;
+    await project.save();
+
+    res.status(200).json({
+      message: "Project updated successfully",
+      project,
+    });
+  } catch (error: any) {
+    console.error("Error updating project:", error);
+    res.status(500).json({ message: error.message || "Server Error" });
+  }
+};
+
