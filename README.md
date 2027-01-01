@@ -103,6 +103,202 @@ sequenceDiagram
         Front->>Client: Dispute Resolved
         Front->>Freelancer: Dispute Resolved
     end
+```
+## Getting Started
+
+
+
+### Prerequisites
+
+
+
+**Node.js** (>= 18)
+**Yarn** or **npm**
+**Rust & Cargo** (for Solana program compilation)
+**Solana CLI** (`solana --version` >= 1.16)
+**Phantom** or **Solflare** wallet extension
+**Git**
+
+
+### Clone the Repository
+
+
+
+```bash
+
+# Clone the repo
+
+git clone https://github.com/AkshataUbhale/Payshield.git
+
+
+
+# Change into the project directory
+
+cd Payshield
+
+```
+
+
+
+### Install Frontend Dependencies
+
+
+
+```bash
+
+# Frontend (React/Vite)
+
+cd frontend
+
+npm install # or `yarn install`
+
+```
+
+
+
+### Install AI‑Arbitrator Frontend (optional demo)
+
+
+
+```bash
+
+cd ../features/ai-arbitrator/frontend
+
+npm install # or `yarn install`
+
+```
+
+
+
+### Set Up the Solana Programs
+
+
+
+```bash
+
+# Install Solana toolchain (if not already installed)
+
+sh -c "$(curl -sSfL https://release.solana.com/v1.16/install)"
+
+
+
+# Build the on‑chain programs
+
+cd ../../contracts/programs/solanahub_protocol
+
+cargo build-bpf # compiles to BPF for deployment
+
+```
+
+
+
+### Deploy to Localnet (for development)
+
+
+
+```bash
+
+# Start a local Solana validator
+
+solana-test-validator &
+
+
+
+# Deploy the escrow program
+
+solana program deploy target/deploy/solanahub_protocol.so
+
+```
+
+
+
+### Run the Backend (API + AI Service)
+
+
+
+```bash
+
+cd ../../backend
+
+npm install # install server deps
+
+npm run dev # starts API on http://localhost:3000
+
+```
+
+
+
+### Run the Frontend
+
+
+
+```bash
+
+cd ../../frontend
+
+npm run dev # Vite dev server at http://localhost:5173
+
+```
+
+
+
+### Open the App
+
+
+
+Open your browser at `http://localhost:5173`.
+Connect your Solana wallet.
+Create a project, fund the escrow, and start working!
+
+
+---
+
+
+
+## Contributing
+
+
+
+Fork the repository.
+Create a feature branch (`git checkout -b feature/awesome‑feature`).
+Ensure code passes linting and unit tests.
+Open a Pull Request describing the change.
+
+
+Please follow the **Code of Conduct** and write clear commit messages.
+
+
+
+---
+
+
+
+## License
+
+
+
+This project is licensed under the **MIT License** – see the `LICENSE` file for details.
+
+
+
+---
+
+
+
+## Contact & Support
+
+
+
+**Maintainer**: Akshata Ubhale – [GitHub](https://github.com/AkshataUbhale)
+**Issues**: Open a ticket on the repository's *Issues* tab.
+**Discord**: Join the community channel (link in repo README) for real‑time help.
+
+
+---
+
+
 
 *Happy building with Payshield – where trust meets technology!*
+
+
 
