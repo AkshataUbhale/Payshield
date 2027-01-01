@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import { CheckCircle, XCircle, Download, Hash, Eye, Clock, Shield } from "lucide-react";
+import { CheckCircle, XCircle, Download, Hash, Eye, Clock, Shield, AlertTriangle } from "lucide-react";
 import { useWallet } from "../hooks/useWallet";
 import { releaseMilestoneOnChain } from "../services/solanaWeb3";
 import { getSubmissions, approvePayment, rejectPayment } from "../services/api";
 
 
 export default function PaymentApproval() {
+  const navigate = useNavigate();
   const { publicKey, connected, signTransaction, signAllTransactions } = useWallet();
   const [approvals, setApprovals]   = useState([]);
   const [selected, setSelected]     = useState(null);
@@ -118,13 +120,24 @@ export default function PaymentApproval() {
                   </p>
                 </>
               )}
-              <button
-                id="btn-review-more"
-                className="btn btn-secondary"
-                onClick={() => { setResult(null); setSelected(approvals[0] || null); }}
-              >
-                Review More Submissions
-              </button>
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                <button
+                  id="btn-review-more"
+                  className="btn btn-secondary"
+                  onClick={() => { setResult(null); setSelected(approvals[0] || null); }}
+                >
+                  Review More Submissions
+                </button>
+                {result.action === "reject" && (
+                  <button
+                    id="btn-escalate-dispute"
+                    className="btn btn-danger"
+                    onClick={() => navigate("/dispute", { state: { preselectedContractId: result.contract?.projectId || result.contract?._id } })}
+                  >
+                    <AlertTriangle size={15} style={{ marginRight: 6 }} /> Open AI Dispute Arbitration
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

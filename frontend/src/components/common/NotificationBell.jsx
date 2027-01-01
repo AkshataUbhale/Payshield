@@ -20,8 +20,8 @@ export default function NotificationBell() {
     async function loadNotifications() {
       try {
         const token = sessionStorage.getItem("ps_token");
-        const res = await api.getContracts({}, token);
-        const contracts = Array.isArray(res) ? res : res.contracts || [];
+        const res = await api.getContracts({}, token).catch(() => []);
+        const contracts = Array.isArray(res) ? res : (res?.contracts || res?.projects || []);
 
         const notifs = [];
         contracts.forEach((c) => {

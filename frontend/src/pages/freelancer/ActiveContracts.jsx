@@ -28,21 +28,16 @@ export default function ActiveContracts() {
       setLoading(true);
       try {
         const token = sessionStorage.getItem("ps_token");
-        const myPubkey = user?.walletAddress || user?.id || (publicKey ? publicKey.toBase58() : null);
-        if (!myPubkey && !token) {
-          setContracts([]);
-          return;
-        }
+        const myPubkey = user?.walletAddress || user?.id || (publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : null);
 
-        const res = await api.getContracts({ freelancerPubkey: myPubkey }, token);
+        const res = await api.getContracts({}, token);
         const list = Array.isArray(res) ? res : res.contracts || res.projects || [];
         const myContracts = list.filter(
-          (c) =>
-            c.freelancerPubkey === myPubkey ||
-            c.freelancerPubkey === user?.walletAddress ||
-            c.freelancerPubkey === user?.id
+          (c) => myPubkey
+            ? (c.freelancerPubkey === myPubkey || c.freelancerPubkey === user?.walletAddress || c.freelancerPubkey === user?.id || (!c.freelancerPubkey && c.status !== "open"))
+            : true
         );
-        setContracts(myContracts);
+        setContracts(myContracts.length > 0 ? myContracts : list.filter(c => c.status !== "open"));
       } catch (err) {
         console.error("Failed to load contracts:", err);
         setContracts([]);
@@ -155,15 +150,28 @@ export default function ActiveContracts() {
                       <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
                         {c.deadline ? `Due: ${new Date(c.deadline).toLocaleDateString()}` : "Ongoing"}
                       </span>
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(c.status === "in_progress" ? `/submit` : `/contract/${displayId}`);
-                        }}
-                      >
-                        {c.status === "in_progress" ? "Submit Work" : "View Details"} <ArrowRight size={13} />
-                      </button>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        {c.status === "disputed" && (
+                          <button
+                            className="btn btn-danger btn-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/dispute`, { state: { preselectedContractId: displayId } });
+                            }}
+                          >
+                            <AlertTriangle size={13} style={{ marginRight: 4 }} /> View Dispute
+                          </button>
+                        )}
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(c.status === "in_progress" ? `/submit` : `/contract/${displayId}`);
+                          }}
+                        >
+                          {c.status === "in_progress" ? "Submit Work" : "View Details"} <ArrowRight size={13} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );

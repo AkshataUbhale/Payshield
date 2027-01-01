@@ -12,6 +12,9 @@ import aiRoutes from "./routes/aiRoutes.js";
 import draftContractRoutes from "./routes/draftContractRoutes.js";
 import submissionRoutes from "./routes/submissionRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import paymentSplitRoutes from "./routes/paymentSplitRoutes.js";
+import arbitratorRoutes from "./routes/arbitratorRoutes.js";
+import communityRoutes from "./routes/communityRoutes.js";
 import { startSolanaWatcher } from "./services/solanaWatcher.js";
 import { RAGService } from "./services/rag/ragService.js";
 import { purgeDummyRecordsInternal } from "./controllers/userController.js";
@@ -50,6 +53,9 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/draft-contracts", draftContractRoutes);
 app.use("/api/submissions", submissionRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/payment-split", paymentSplitRoutes);
+app.use("/api/arbitrator", arbitratorRoutes);
+app.use("/api/community", communityRoutes);
 
 // Centralized error handler to guarantee JSON error responses
 app.use((err: any, _req: Request, res: Response, _next: any) => {
@@ -59,9 +65,6 @@ app.use((err: any, _req: Request, res: Response, _next: any) => {
     message: err.message || "Internal Server Error",
   });
 });
-
-// Services
-startSolanaWatcher();
 
 // Health Check
 app.get("/health", (req: Request, res: Response) => {

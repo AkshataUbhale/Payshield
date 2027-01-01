@@ -24,7 +24,7 @@ export interface IDispute extends Document {
   raisedBy: string; // Public key of user who raised the dispute
   issue: string;
   evidence: string; // IPFS links or descriptions
-  status: "under_review" | "resolved_by_ai" | "resolved_by_manual" | "dismissed";
+  status: "under_review" | "resolved_by_ai" | "resolved_by_manual" | "dismissed" | "escalated_to_community" | "settled_by_community";
   messages: IDisputeMessage[];
   aiResolution?: IAIResolution;
   auditLog: string[];
@@ -42,7 +42,7 @@ const DisputeSchema: Schema = new Schema(
     evidence: { type: String, default: "" },
     status: {
       type: String,
-      enum: ["under_review", "resolved_by_ai", "resolved_by_manual", "dismissed"],
+      enum: ["under_review", "resolved_by_ai", "resolved_by_manual", "dismissed", "escalated_to_community", "settled_by_community"],
       default: "under_review",
     },
     messages: [

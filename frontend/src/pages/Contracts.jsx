@@ -20,32 +20,32 @@ export default function Contracts() {
 
   useEffect(() => {
     const token = sessionStorage.getItem("ps_token");
-    const myPubkey = user?.walletAddress || user?.id || (publicKey ? publicKey.toBase58() : null);
-
-    if (!myPubkey && !token) {
-      setContracts([]);
-      setLoading(false);
-      return;
-    }
+    const myPubkey = user?.walletAddress || user?.id || (publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : null);
 
     getContracts({}, token)
       .then(data => {
-        const list = data.projects ?? data ?? [];
+        const list = Array.isArray(data) ? data : data.projects ?? data.contracts ?? [];
         if (Array.isArray(list)) {
-          // Strictly show ONLY contracts where current user is either client OR freelancer
+          // Show contracts where current user is client or freelancer, with fallback to all active contracts
           const myProjects = list.filter(
-            c => c.clientPubkey === myPubkey || c.freelancerPubkey === myPubkey ||
-                 c.clientPubkey === user?.walletAddress || c.freelancerPubkey === user?.walletAddress
+            c => myPubkey ? (
+              c.clientPubkey === myPubkey || c.freelancerPubkey === myPubkey ||
+              c.clientPubkey === user?.walletAddress || c.freelancerPubkey === user?.walletAddress
+            ) : true
           );
 
-          setContracts(myProjects.map(c => ({
-            id: c.projectId,
+          const toDisplay = myProjects.length > 0 ? myProjects : list;
+
+          setContracts(toDisplay.map(c => ({
+            id: c.projectId || c._id,
             title: c.title,
             description: c.description,
             amount: c.budget,
             status: c.status === "open" ? "Pending" : c.status === "in_progress" ? "Active" : c.status === "completed" ? "Completed" : c.status,
             freelancer: c.freelancerPubkey ? `${c.freelancerPubkey.slice(0, 6)}...${c.freelancerPubkey.slice(-4)}` : "Unassigned",
+            freelancerPubkey: c.freelancerPubkey,
             client: c.clientPubkey ? `${c.clientPubkey.slice(0, 6)}...${c.clientPubkey.slice(-4)}` : "Unknown",
+            clientPubkey: c.clientPubkey,
             milestone: "Primary Milestone",
             progress: c.status === "completed" ? 100 : c.status === "in_progress" ? 50 : 0,
             createdAt: c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Today"
@@ -152,7 +152,12 @@ export default function Contracts() {
           </div>
 
           {/* Contract Grid */}
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="card" style={{ padding: "3rem", textAlign: "center", color: "var(--text-muted)" }}>
+              <div className="spinner" style={{ margin: "0 auto 12px" }} />
+              <p>Loading active on-chain contracts...</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="card">
               <div className="empty-state">
                 <div className="empty-state-title">No contracts found</div>

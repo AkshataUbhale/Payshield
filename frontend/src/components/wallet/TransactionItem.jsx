@@ -1,7 +1,8 @@
 import { ArrowUpRight, ArrowDownLeft, ExternalLink } from "lucide-react";
 
 export default function TransactionItem({ tx }) {
-  const { type, amount, status, txHash, timestamp, label } = tx;
+  if (!tx) return null;
+  const { type = "credit", amount = "0.00", status = "Confirmed", txHash = "", timestamp = "", label = "" } = tx;
   const isOut = type === "debit" || type === "locked";
   return (
     <div style={{

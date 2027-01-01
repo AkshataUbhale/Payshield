@@ -23,9 +23,11 @@ export default function FreelancerDashboard() {
   const [recommendedJobs, setRecommendedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const address = publicKey ? (typeof publicKey.toBase58 === "function" ? publicKey.toBase58() : String(publicKey)) : user?.walletAddress || user?.id || null;
+
   useEffect(() => {
     const token = sessionStorage.getItem("ps_token");
-    if (!token) {
+    if (!token && !address) {
       setLoading(false);
       return;
     }
@@ -33,9 +35,9 @@ export default function FreelancerDashboard() {
     getContracts({}, token)
       .then((data) => {
         const list = Array.isArray(data) ? data : data.projects || data.contracts || [];
-        const inProgress = list.filter((c) => c.status === "in_progress" && (c.freelancerPubkey === publicKey || !c.freelancerPubkey));
-        const completed = list.filter((c) => c.status === "completed" && c.freelancerPubkey === publicKey);
-        const applied = list.filter((c) => (c.proposals || []).some((p) => p.freelancerPubkey === publicKey));
+        const inProgress = list.filter((c) => (c.status === "in_progress" || c.status === "submitted") && (address ? c.freelancerPubkey === address : true));
+        const completed = list.filter((c) => c.status === "completed" && (address ? c.freelancerPubkey === address || !c.freelancerPubkey : true));
+        const applied = list.filter((c) => (c.proposals || []).some((p) => address ? p.freelancerPubkey === address : true));
 
         setActiveCount(inProgress.length);
         setAppliedCount(applied.length);
@@ -46,7 +48,7 @@ export default function FreelancerDashboard() {
       })
       .catch((err) => console.error("Failed to load contracts:", err))
       .finally(() => setLoading(false));
-  }, [publicKey]);
+  }, [address, user?.walletAddress]);
 
   const stats = [
     { label: "Wallet", value: shortAddress || "Not connected", icon: Wallet, color: "purple", change: "Solana Devnet", up: true },

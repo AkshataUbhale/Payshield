@@ -56,13 +56,14 @@ import ClientArbitrator from "./pages/ClientArbitrator";
 import FreelancerArbitrator from "./pages/FreelancerArbitrator";
 import ArbitrationResult from "./pages/ArbitrationResult";
 import NegotiationHub from "./pages/NegotiationHub";
+import CommunityCourt from "./pages/CommunityCourt";
 
-// Public Pages
 import AboutPage from "./pages/public/AboutPage";
 import FeaturesPage from "./pages/public/FeaturesPage";
 import HowItWorksPage from "./pages/public/HowItWorksPage";
 import SecurityPage from "./pages/public/SecurityPage";
 import ContactPage from "./pages/public/ContactPage";
+import CommandCenter from "./pages/CommandCenter";
 
 // Global AI Copilot
 import AIChatCopilot from "./components/AIChatCopilot";
@@ -75,6 +76,9 @@ function App() {
           <Routes>
             {/* ── Public ─────────────────────────────────── */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/command-center" element={<CommandCenter />} />
+            <Route path="/simulator" element={<CommandCenter />} />
+            <Route path="/playground" element={<CommandCenter />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/features" element={<FeaturesPage />} />
             <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -136,6 +140,7 @@ function App() {
             <Route path="/negotiate" element={<NegotiationHub />} />
             <Route path="/negotiate/:id" element={<NegotiationHub />} />
             <Route path="/negotiation-hub" element={<NegotiationHub />} />
+            <Route path="/community" element={<CommunityCourt />} />
 
             {/* ── Shared pages ────────────────────────────── */}
             <Route path="/wallet" element={<WalletPage />} />

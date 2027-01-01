@@ -490,7 +490,9 @@ export const purgeDummyRecordsInternal = async () => {
         { projectId: "local-dispute-de" },
         { projectId: { $regex: /^PROJ-17871344/ } },
         { projectId: { $regex: /^178713422/ } },
+        { projectId: { $regex: /^DEMO-/i } },
         { title: { $regex: /Local dispute workflow demo/i } },
+        { title: { $regex: /\[DEMO\]/i } },
         { clientPubkey: { $in: ["client-wallet-123", "mock-client", "demo-client"] } },
         { freelancerPubkey: { $in: ["freelancer-wallet-456", "mock-freelancer", "demo-freelancer"] } },
       ]
@@ -531,7 +533,9 @@ export const clearDummyData = async (
         { projectId: "local-dispute-de" },
         { projectId: { $regex: /^PROJ-17871344/ } },
         { projectId: { $regex: /^178713422/ } },
+        { projectId: { $regex: /^DEMO-/i } },
         { title: { $regex: /Local dispute workflow demo/i } },
+        { title: { $regex: /\[DEMO\]/i } },
         { clientPubkey: { $in: ["client-wallet-123", "mock-client", "demo-client"] } },
         { freelancerPubkey: { $in: ["freelancer-wallet-456", "mock-freelancer", "demo-freelancer"] } },
       ]

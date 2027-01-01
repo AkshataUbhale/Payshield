@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+artifacts/*.joblib
+artifacts/*.json
+artifacts/*.csv
+artifacts/*.md
+payshield_resolved_disputes.csv
+
